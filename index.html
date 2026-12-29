@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Fourier Lab · Interactive Fourier Series</title>
+  <meta name="description" content="Build waveforms and shapes from harmonics. Explore Fourier coefficients, epicycles and convergence in 2D and 3D.">
+  <link rel="icon" href="assets/mark.svg">
+  <link rel="stylesheet" href="assets/vendor/katex.min.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header><div class="wrap header">
+    <div class="brand"><img src="assets/mark.svg" alt="">Fourier Lab</div>
+    <nav aria-label="Experiment">
+      <button id="waves" aria-pressed="true"><i data-icon="audio-lines"></i>Waveforms</button>
+      <button id="shapes" aria-pressed="false"><i data-icon="shapes"></i>Geometry</button>
+    </nav>
+    <div class="tools">
+      <button id="guide"><i data-icon="book-open"></i>Guide</button>
+      <button id="present"><i data-icon="maximize"></i>Present</button>
+    </div>
+  </div></header>
+  <main class="wrap">
+    <h1 class="sr-only">Interactive Fourier series</h1>
+    <div class="workspace">
+      <section class="stage" aria-label="Interactive graph">
+        <div class="stagehead">
+          <div class="plot-title"><h2 id="plotName">Square wave</h2><div class="legend" id="legend"></div></div>
+          <div class="viewbar">
+            <div class="segment" aria-label="View">
+              <button id="two" aria-pressed="true">2D</button>
+              <button id="three" aria-pressed="false"><i data-icon="box"></i>3D</button>
+            </div>
+            <button id="save" class="tool" aria-label="Download graph as PNG" title="Download graph as PNG"><i data-icon="download"></i></button>
+          </div>
+        </div>
+        <div class="plot"><canvas id="canvas" tabindex="0" aria-label="Fourier series visualization"></canvas>
+          <div id="orbit" hidden><i data-icon="move-3d"></i>Drag to rotate <button id="camera">Reset view</button></div>
+        </div>
+        <div class="transport">
+          <button id="play" title="Play or pause (Space)" aria-label="Play"><i data-icon="play"></i></button>
+          <button id="rewind" aria-label="Return to start" title="Return to start"><i data-icon="skip-back"></i></button>
+          <input id="time" type="range" min="0" max="10000" step="1" aria-label="Angle">
+          <output id="angle" for="time"></output>
+          <div class="speed"><select aria-label="Playback speed" id="speed">
+            <option value=".25">0.25×</option><option value=".5">0.5×</option><option selected value="1">1×</option><option value="1.5">1.5×</option><option value="2">2×</option>
+          </select><i data-icon="chevron-down"></i></div>
+        </div>
+      </section>
+      <aside class="panel" aria-label="Controls">
+        <div class="control-head"><h2><i data-icon="sliders-horizontal"></i>Controls</h2><button id="reset"><i data-icon="rotate-ccw"></i>Reset</button></div>
+        <div class="setup">
+          <div class="chooser">
+            <label id="choiceLabel" for="picker">Waveform</label>
+            <button id="picker" aria-haspopup="listbox" aria-expanded="false" aria-controls="menu"></button>
+            <div id="menu" role="listbox" tabindex="-1" hidden></div>
+          </div>
+          <div class="harmonics">
+            <div class="n-row"><label for="order">Harmonics <em>N</em></label>
+              <div class="step"><button id="dec" aria-label="Decrease N"><i data-icon="minus"></i></button><output for="order" id="nVal">9</output><button id="inc" aria-label="Increase N"><i data-icon="plus"></i></button></div>
+            </div>
+            <input type="range" id="order" min="1" max="50" value="9" step="1">
+            <div class="ticks" aria-hidden="true"><span>1</span><span>10</span><span>20</span><span>30</span><span>40</span><span>50</span></div>
+          </div>
+        </div>
+        <div class="layers">
+          <h3>Display</h3>
+          <label><span class="swatch original"></span><span id="sourceName">Original wave</span><input type="checkbox" role="switch" id="source" checked></label>
+          <label><span class="swatch sum"></span>Fourier sum<input type="checkbox" role="switch" id="sum" checked></label>
+          <label><span id="ringIcon" class="swatch rings"><i data-icon="orbit"></i></span><span id="ringLabel">Epicycles</span><input type="checkbox" role="switch" id="rings" checked></label>
+          <label><span class="swatch grid"><i data-icon="grid-3x3"></i></span>Grid<input type="checkbox" role="switch" id="grid" checked></label>
+        </div>
+      </aside>
+    </div>
+    <section class="panel analysis" aria-label="Fourier analysis">
+      <div class="tabs" role="tablist" aria-label="Analysis">
+        <button role="tab" id="equation" aria-selected="true"><i data-icon="sigma"></i>Equation</button>
+        <button role="tab" id="components"><i data-icon="waves"></i>Harmonics</button>
+        <button role="tab" id="spectrum"><i data-icon="chart-no-axes-column"></i>Spectrum</button>
+        <button role="tab" id="progress"><i data-icon="chart-spline"></i>Convergence</button>
+        <button role="tab" id="coefficients"><i data-icon="table-2"></i>Coefficients</button>
+      </div>
+      <div id="detail" role="tabpanel"></div>
+    </section>
+  </main>
+  <dialog id="help" aria-labelledby="help-title">
+    <div class="modal-head"><h2 id="help-title">Teaching guide</h2><button class="tool" id="close" aria-label="Close guide"><i data-icon="x"></i></button></div>
+    <div class="content">
+      <h3>Build a square wave</h3>
+      <p>Choose Square wave and set N to 1. Raise it to 3, 5 and 9. Each new odd sine term flattens the plateaus. Try N = 49 to see the Gibbs phenomenon. The ripples narrow, but the peak overshoot near each jump remains.</p>
+      <button id="lesson1">Start with one sine term</button>
+      <h3>Follow the moving point</h3>
+      <p>Press Play or drag the angle slider. Each circle has radius √(aₙ² + bₙ²) and turns n times per period. The chain starts at the mean a₀/2. Its final height gives the Fourier sum. The graph shows two periods in radians. Dashed segments stop at jumps.</p>
+      <h3>Draw a star</h3>
+      <p>Switch to Geometry. The point now moves in both directions on the complex plane. Positive frequencies turn counterclockwise, negative ones clockwise. N includes all indices from −N to N, even when a coefficient is zero.</p>
+      <button id="lesson2">Explore the star at N = 4</button>
+      <h3>Compare the terms</h3>
+      <p>Drag the 3D plot to turn it. Waveforms separate individual harmonics in depth. Geometry stacks successive approximations. The front layer shows the selected sum. Zero terms are skipped and dense stacks show selected layers.</p>
+      <p>Use Harmonics to isolate a term, Spectrum to compare magnitudes, Convergence to overlay partial sums and Coefficients to download the numbers.</p>
+      <h3>Keyboard shortcuts</h3>
+      <p><kbd>Space</kbd> Play or pause &nbsp; <kbd>−</kbd> <kbd>+</kbd> Adjust N &nbsp; <kbd>Esc</kbd> Exit presentation. Focus the graph and use the arrow keys to move the angle or rotate the 3D view.</p>
+    </div>
+  </dialog>
+  <script src="assets/vendor/katex.min.js"></script>
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,13 @@
+{
+  "name": "fourier-lab",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node scripts.mjs serve",
+    "dev": "node scripts.mjs serve",
+    "build": "node scripts.mjs build",
+    "test": "node --test test/*.test.js"
+  },
+  "engines": { "node": ">=20" }
+}
